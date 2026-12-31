@@ -1,16 +1,16 @@
 kod,nazev,typ,ico,kraj,web,profil_zadavatele,stav
-vlada,Úřad vlády České republiky,vlada,00006599,,https://vlada.gov.cz,,ico_overit
-psp,Poslanecká sněmovna Parlamentu ČR,parlament,00006572,,https://www.psp.cz,,ico_overit
-praha,Hlavní město Praha,mesto,00064581,Hlavní město Praha,https://www.praha.eu,,ico_overit
-brno,Statutární město Brno,mesto,44992785,Jihomoravský,https://www.brno.cz,,ico_overit
-ostrava,Statutární město Ostrava,mesto,00845451,Moravskoslezský,https://www.ostrava.cz,,ico_overit
-plzen,Statutární město Plzeň,mesto,00075370,Plzeňský,https://www.plzen.eu,,ico_overit
-liberec,Statutární město Liberec,mesto,00262978,Liberecký,https://www.liberec.cz,,ico_overit
-hradec,Statutární město Hradec Králové,mesto,00268810,Královéhradecký,https://www.hradeckralove.org,,ico_overit
-pardubice,Statutární město Pardubice,mesto,00274046,Pardubický,https://pardubice.eu,,ico_overit
-budejovice,Statutární město České Budějovice,mesto,00244732,Jihočeský,https://www.c-budejovice.cz,,ico_overit
-jihlava,Statutární město Jihlava,mesto,00286010,Vysočina,https://jihlava.cz,,ico_overit
-usti,Statutární město Ústí nad Labem,mesto,00081531,Ústecký,https://www.usti.cz,,ico_overit
-vary,Statutární město Karlovy Vary,mesto,00254657,Karlovarský,https://www.karlovy-vary.cz,,ico_overit
-zlin,Statutární město Zlín,mesto,00283924,Zlínský,https://www.zlin.eu,,ico_overit
+vlada,Úřad vlády České republiky,vlada,00006599,,https://vlada.gov.cz,,overeno
+psp,Poslanecká sněmovna Parlamentu ČR,parlament,00006572,,https://www.psp.cz,,overeno
+praha,Hlavní město Praha,mesto,00064581,Hlavní město Praha,https://www.praha.eu,,overeno
+brno,Statutární město Brno,mesto,44992785,Jihomoravský,https://www.brno.cz,,overeno
+ostrava,Statutární město Ostrava,mesto,00845451,Moravskoslezský,https://www.ostrava.cz,,overeno
+plzen,Statutární město Plzeň,mesto,00075370,Plzeňský,https://www.plzen.eu,,overeno
+liberec,Statutární město Liberec,mesto,00262978,Liberecký,https://www.liberec.cz,,overeno
+hradec,Statutární město Hradec Králové,mesto,00268810,Královéhradecký,https://www.hradeckralove.org,,overeno
+pardubice,Statutární město Pardubice,mesto,00274046,Pardubický,https://pardubice.eu,,overeno
+budejovice,Statutární město České Budějovice,mesto,00244732,Jihočeský,https://www.c-budejovice.cz,,overeno
+jihlava,Statutární město Jihlava,mesto,00286010,Vysočina,https://jihlava.cz,,overeno
+usti,Statutární město Ústí nad Labem,mesto,00081531,Ústecký,https://www.usti.cz,,overeno
+vary,Statutární město Karlovy Vary,mesto,00254657,Karlovarský,https://www.karlovy-vary.cz,,overeno
+zlin,Statutární město Zlín,mesto,00283924,Zlínský,https://www.zlin.eu,,overeno
 olomouc,Statutární město Olomouc,mesto,00299308,Olomoucký,https://www.olomouc.eu,https://www.eveza.cz/profil-zadavatele/statutarni-mesto-olomouc,overeno

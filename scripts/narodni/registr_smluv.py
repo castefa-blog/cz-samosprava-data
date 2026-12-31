@@ -84,4 +84,5 @@ if __name__ == '__main__':
     akce, kod = sys.argv[1], sys.argv[2]
     for s in subjekty():
         if kod in ('vse', s['kod']):
-            (stahni_subjekt if akce == 'stahni' else zpracuj_subjekt)(s)
+            try: (stahni_subjekt if akce == 'stahni' else zpracuj_subjekt)(s)
+            except Exception as e: print(s['kod'], 'CHYBA', e)

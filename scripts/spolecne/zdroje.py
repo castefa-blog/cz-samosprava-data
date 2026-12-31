@@ -6,7 +6,7 @@ def subjekty(typ=None):
     with open(os.path.join(KOREN, 'subjekty.csv'), encoding='utf-8') as f:
         return [r for r in csv.DictReader(f) if typ is None or r['typ'] == typ]
 
-def stahni(url, opakovani=3, timeout=120):
+def stahni(url, opakovani=6, timeout=180):
     """Stáhne URL (bajty). V prostředí bez přístupu na web vyhodí chybu s vysvětlením."""
     for i in range(opakovani):
         try:
@@ -16,7 +16,7 @@ def stahni(url, opakovani=3, timeout=120):
         except Exception as e:
             if i == opakovani - 1:
                 raise RuntimeError(f'Nelze stáhnout {url}: {e}. Je doména povolená v síťovém nastavení?')
-            time.sleep(3 * (i + 1))
+            time.sleep(10 * (i + 1))
 
 def cesta(*cast):
     p = os.path.join(KOREN, *cast); os.makedirs(os.path.dirname(p), exist_ok=True); return p

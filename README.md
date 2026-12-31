@@ -21,7 +21,7 @@ Databázi si sestavíte příkazem `python3 scripts/sestav_db.py`, vznikne `cz_s
 
 ## Subjekty
 
-Krajská města (14 včetně Prahy), Úřad vlády ČR a Poslanecká sněmovna. IČO označená v `subjekty.csv` jako `ico_overit` se ověří při prvním stažení (registr smluv vrací název subjektu).
+Krajská města (14 včetně Prahy), Úřad vlády ČR a Poslanecká sněmovna. Všechna IČO jsou ověřena podle názvu, který vrací MONITOR.
 
 ## Zdroje
 
@@ -29,7 +29,7 @@ Krajská města (14 včetně Prahy), Úřad vlády ČR a Poslanecká sněmovna. 
 |---|---|---|---|
 | Smlouvy | Registr smluv, smlouvy.gov.cz (od 7/2016) | `narodni/registr_smluv.py` | Olomouc hotovo |
 | Veřejné zakázky | Profil zadavatele, XML podle vyhlášky | `narodni/profil_zadavatele.py` | Olomouc hotovo |
-| Rozpočty | MONITOR státní pokladny, API | `narodni/monitor.py` | Olomouc hotovo (starší formát), ostatní připraveno |
+| Rozpočty | MONITOR státní pokladny, API | `narodni/monitor.py` | hotovo pro všech 14 měst, Úřad vlády a Kancelář PS, 2010–2025 |
 | Volby | volby.cz | – | plánováno |
 | Obyvatelstvo | ČSÚ | – | plánováno |
 | Zasedání, program, usnesení | weby měst | `mesta/<kód>/` | Olomouc hotovo |
@@ -47,6 +47,7 @@ python3 scripts/narodni/registr_smluv.py zpracuj <kód|vse>
 python3 scripts/narodni/profil_zadavatele.py stahni <kód|vse>
 python3 scripts/narodni/profil_zadavatele.py zpracuj <kód|vse>
 python3 scripts/narodni/monitor.py stahni <kód|vse>
+python3 scripts/narodni/monitor.py zpracuj <kód|vse>
 python3 scripts/sestav_db.py
 ```
 
