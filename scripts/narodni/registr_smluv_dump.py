@@ -121,11 +121,11 @@ def zpracuj():
         for kod in r['kody']:
             ico = next(s['ico'] for s in subjekty() if s['kod'] == kod)
             zverejnil = r['sub_ico'] == ico
-            strany = [(r['sub_nazev'], r['sub_ico'])] if not zverejnil else []
-            strany += [(s['nazev'], s['ico']) for s in r['strany'] if s['ico'] != ico]
+            strany = [(r['sub_nazev'], r['sub_ico'], None, None)] if not zverejnil else []
+            strany += [(s['nazev'], s['ico'], s['ds'], s['adresa']) for s in r['strany'] if s['ico'] != ico]
             sm, st = po[kod]
             sm.append((int(r['id']), pr, typ(pr), r['url'], (r['zverejneno'] or '')[:10], r['uzavreno'], b, sv, odh, r['cislo'], r['schvalil'], len(strany), int(zverejnil)))
-            st += [(int(r['id']), i + 1, n, ic, None, None) for i, (n, ic) in enumerate(strany)]
+            st += [(int(r['id']), i + 1, *x) for i, x in enumerate(strany)]
     for kod, (sm, st) in po.items():
         if not sm: continue
         a = zapis_tabulku(kod, 'smlouvy', ['smlouva_id', 'predmet', 'typ', 'url', 'zverejneno', 'uzavreno', 'hodnota_bez_dph', 'hodnota_s_dph', 'hodnota_odhad_bez_dph', 'cislo', 'podepsal', 'pocet_stran', 'zverejnil_subjekt'], sm)
