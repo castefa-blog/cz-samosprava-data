@@ -27,10 +27,10 @@ Krajská města (14 včetně Prahy), Úřad vlády ČR a Poslanecká sněmovna. 
 
 | Vrstva | Zdroj | Skript | Stav |
 |---|---|---|---|
-| Smlouvy | Registr smluv, smlouvy.gov.cz (od 7/2016) | `narodni/registr_smluv.py` | Olomouc hotovo |
+| Smlouvy | Registr smluv: měsíční otevřená data data.smlouvy.gov.cz (od 7/2016) | `narodni/registr_smluv_dump.py` | stahuje se pro všechny subjekty |
 | Veřejné zakázky | Profil zadavatele, XML podle vyhlášky | `narodni/profil_zadavatele.py` | Olomouc hotovo |
 | Rozpočty | MONITOR státní pokladny, API | `narodni/monitor.py` | hotovo pro všech 14 měst, Úřad vlády a Kancelář PS, 2010–2025 |
-| Volby | volby.cz | – | plánováno |
+| Komunální volby | volby.gov.cz, otevřená data ČSÚ | `narodni/volby.py` | hotovo: 13 měst, 2002–2026 (strany, kandidáti, zvolení) |
 | Obyvatelstvo | ČSÚ | – | plánováno |
 | Zasedání, program, usnesení | weby měst | `mesta/<kód>/` | Olomouc hotovo |
 | Hlasování zastupitelů | weby měst | `mesta/<kód>/` | Olomouc hotovo (ZMO 2002–2026) |
@@ -42,8 +42,10 @@ Podrobný postup je v [docs/plan.md](docs/plan.md), tabulky Olomouce popisuje [d
 ## Obnova dat
 
 ```
-python3 scripts/narodni/registr_smluv.py stahni <kód|vse>
-python3 scripts/narodni/registr_smluv.py zpracuj <kód|vse>
+python3 scripts/narodni/registr_smluv_dump.py stahni      # měsíční dumpy, ponechá jen sledované subjekty
+python3 scripts/narodni/registr_smluv_dump.py zpracuj
+python3 scripts/narodni/volby.py stahni
+python3 scripts/narodni/volby.py zpracuj
 python3 scripts/narodni/profil_zadavatele.py stahni <kód|vse>
 python3 scripts/narodni/profil_zadavatele.py zpracuj <kód|vse>
 python3 scripts/narodni/monitor.py stahni <kód|vse>
