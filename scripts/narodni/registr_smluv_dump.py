@@ -6,7 +6,7 @@ Suroviny: raw/_registr_smluv_dump/RRRR_MM.jsonl.gz (jen vybrané záznamy; celé
 Tabulky: data/<kod>/smlouvy.csv.gz a smlouvy_strany.csv.gz (poslední platná verze každé smlouvy)
 Pozn.: dump měsíce obsahuje záznamy zveřejněné (nebo změněné) v daném měsíci; novější verze přepíše starší.
 """
-import sys, os, re, json, gzip, glob, subprocess, time, html
+import sys, os, re, json, gzip, glob, subprocess, time, html, hashlib, multiprocessing
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'spolecne'))
 from zdroje import subjekty, cesta, zapis_tabulku
@@ -15,15 +15,24 @@ from registr_smluv import typ
 
 NS = '{http://portal.gov.cz/rejstriky/ISRS/1.2/}'
 ICO = {s['ico']: s['kod'] for s in subjekty()}
-TMP = f'/tmp/_dump_{os.getpid()}.xml'
+POKUSU = 150  # server často odmítá spojení, stahování proto trpělivě navazuje
 
-def stahni_soubor(url):
-    if os.path.exists(TMP): os.remove(TMP)
-    for i in range(20):
-        r = subprocess.run(['curl', '-s', '-f', '-m', '900', '-C', '-', '-o', TMP, url]).returncode
-        if r == 33: os.remove(TMP)  # server nepodporuje navázání, znovu od začátku
-        if r == 0: return True
-        time.sleep(5)
+def sha1(path):
+    h = hashlib.sha1()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
+    return h.hexdigest()
+
+def stahni_soubor(url, tmp, velikost, otisk):
+    """Stáhne soubor s navazováním po přerušení a ověří velikost a SHA-1 podle indexu registru."""
+    for i in range(POKUSU):
+        ma = os.path.getsize(tmp) if os.path.exists(tmp) else 0
+        if ma == velikost and sha1(tmp) == otisk: return True
+        if ma >= velikost: os.remove(tmp)
+        r = subprocess.run(['curl', '-s', '-f', '--connect-timeout', '20', '-m', '900', '--speed-limit', '1000', '--speed-time', '30',
+                            '-C', '-', '-o', tmp, url]).returncode
+        if r == 33 and os.path.exists(tmp): os.remove(tmp)  # server nepodporuje navázání, znovu od začátku
+        if r: time.sleep(min(3 + i, 20))
     return False
 
 def t(e, p):
@@ -54,25 +63,43 @@ def prochazej(path):
         el.clear()
     return out
 
-def stahni(od='2016_05', do='2099_12'):
-    idx = ''
-    for i in range(30):
-        idx = subprocess.run(['curl', '-s', '-f', '-m', '300', 'https://data.smlouvy.gov.cz/'], capture_output=True, text=True).stdout
-        if 'dump_' in idx: break
+def nacti_index():
+    for i in range(POKUSU):
+        r = subprocess.run(['curl', '-s', '-f', '--connect-timeout', '20', '-m', '120', 'https://data.smlouvy.gov.cz/'], capture_output=True)
+        if r.returncode == 0:
+            out = []
+            for d in ET.fromstring(r.stdout).iter(NS + 'dump'):
+                m = re.search(r'/dump_(\d{4}_\d{2})\.xml$', t(d, NS + 'odkaz') or '')  # jen měsíční, ne denní dumpy
+                if m and t(d, NS + 'dokoncenyMesic') == '1':
+                    out.append((m.group(1), int(t(d, NS + 'velikostDumpu')), t(d, NS + 'hashDumpu')))
+            return sorted(out)
         time.sleep(5)
-    mes = sorted(set(re.findall(r'https://data\.smlouvy\.gov\.cz/dump_(\d{4}_\d{2})\.xml', idx)))
-    for m in mes:
-        if not (od <= m <= do): continue
-        cil = cesta('raw', '_registr_smluv_dump', m + '.jsonl.gz')
-        if os.path.exists(cil): continue
-        t0 = time.time()
-        if not stahni_soubor(f'https://data.smlouvy.gov.cz/dump_{m}.xml'): print(m, 'CHYBA stahování', flush=True); continue
-        try: z = prochazej(TMP)
-        except ET.ParseError as e: print(m, 'CHYBA XML', e, flush=True); continue
-        with gzip.open(cil, 'wt', encoding='utf-8') as f:
-            for r in z: f.write(json.dumps(r, ensure_ascii=False) + '\n')
-        print(m, len(z), 'záznamů', round(time.time() - t0), 's', flush=True)
-    if os.path.exists(TMP): os.remove(TMP)
+    sys.exit('Index registru se nepodařilo stáhnout')
+
+def zpracuj_mesic(ukol):
+    m, velikost, otisk = ukol
+    cil = cesta('raw', '_registr_smluv_dump', m + '.jsonl.gz')
+    tmp = f'/tmp/_dump_{m}.xml'
+    t0 = time.time()
+    if not stahni_soubor(f'https://data.smlouvy.gov.cz/dump_{m}.xml', tmp, velikost, otisk): return f'{m} CHYBA stahování'
+    t1 = time.time()
+    try: z = prochazej(tmp)
+    except ET.ParseError as e: return f'{m} CHYBA XML {e}'
+    with gzip.open(cil + '.cast', 'wt', encoding='utf-8') as f:
+        for r in z: f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    os.replace(cil + '.cast', cil)
+    os.remove(tmp)
+    return f'{m} {len(z)} záznamů, stažení {t1 - t0:.0f} s, zpracování {time.time() - t1:.0f} s'
+
+def stahni(od='2016_05', do='2099_12'):
+    ukoly = [u for u in nacti_index() if od <= u[0] <= do and not os.path.exists(cesta('raw', '_registr_smluv_dump', u[0] + '.jsonl.gz'))]
+    print(len(ukoly), 'měsíců ke stažení', flush=True)
+    chyby = 0
+    with multiprocessing.Pool(3) as pool:
+        for x in pool.imap_unordered(zpracuj_mesic, ukoly):
+            chyby += 'CHYBA' in x
+            print(x, flush=True)
+    if chyby: sys.exit(f'{chyby} měsíců se nepodařilo, spusťte znovu')
 
 def num(x):
     try: return float(x)
