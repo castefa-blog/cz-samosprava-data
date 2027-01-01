@@ -21,15 +21,15 @@ Databázi si sestavíte příkazem `python3 scripts/sestav_db.py`, vznikne `cz_s
 
 ## Subjekty
 
-Krajská města (14 včetně Prahy), Úřad vlády ČR a Poslanecká sněmovna. Všechna IČO jsou ověřena podle názvu, který vrací MONITOR.
+Krajská města (13 včetně Prahy, která je sídlem i pro Středočeský kraj), Úřad vlády ČR a Poslanecká sněmovna. Všechna IČO jsou ověřena podle názvu, který vrací MONITOR.
 
 ## Zdroje
 
 | Vrstva | Zdroj | Skript | Stav |
 |---|---|---|---|
-| Smlouvy | Registr smluv: měsíční otevřená data data.smlouvy.gov.cz (od 7/2016) | `narodni/registr_smluv_dump.py` | stahuje se pro všechny subjekty |
+| Smlouvy | Registr smluv: měsíční otevřená data data.smlouvy.gov.cz (od 7/2016) | `narodni/registr_smluv_dump.py` | hotovo pro všech 15 subjektů, 7/2016–18. 12. 2026 (487 666 záznamů) |
 | Veřejné zakázky | Profil zadavatele, XML podle vyhlášky | `narodni/profil_zadavatele.py` | Olomouc hotovo |
-| Rozpočty | MONITOR státní pokladny, API | `narodni/monitor.py` | hotovo pro všech 14 měst, Úřad vlády a Kancelář PS, 2010–2025 |
+| Rozpočty | MONITOR státní pokladny, API | `narodni/monitor.py` | hotovo pro všech 13 měst, Úřad vlády a Kancelář PS, 2010–2025 |
 | Komunální volby | volby.gov.cz, otevřená data ČSÚ | `narodni/volby.py` | hotovo: 13 měst, 2002–2026 (strany, kandidáti, zvolení) |
 | Obyvatelstvo | ČSÚ | – | plánováno |
 | Zasedání, program, usnesení | weby měst | `mesta/<kód>/` | Olomouc hotovo |
@@ -56,5 +56,7 @@ python3 scripts/sestav_db.py
 Skripty potřebují přístup na příslušné domény (smlouvy.gov.cz, monitor.statnipokladna.gov.cz, profily zadavatelů, weby měst). Skripty pro Olomouc v `scripts/mesta/olomouc/` jsou původní pracovní postup: suroviny se stahovaly přes prohlížeč a cesty v nich odpovídají tehdejší pracovní složce.
 
 ## Upozornění
+
+Tabulka `smlouvy` obsahuje i smlouvy, které zveřejnila druhá strana; smlouvy zveřejněné přímo subjektem mají `zverejnil_subjekt` = 1. Smlouva mezi dvěma sledovanými subjekty je u obou. Hodnoty smluv se nedají prostě sčítat jako výdaje: dodatky často opakují celkovou hodnotu, smlouvy mohou být příjmové nebo úvěrové a část záznamů hodnotu nemá nebo ji má chybně. Neukončený měsíc je v `raw/_registr_smluv_dump/` s příponou `_neuplny` a při dalším spuštění se stáhne znovu.
 
 Druh smlouvy a téma bodu programu jsou odvozeny z textu podle klíčových slov, nejsou to úřední kategorie. Hodnoty smluv bez DPH jsou tam, kde chybí, přepočteny z hodnoty s DPH koeficientem 1,21. Projekt je nezávislý a neobsahuje hodnocení konkrétních politiků.

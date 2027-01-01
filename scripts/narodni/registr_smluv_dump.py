@@ -70,15 +70,19 @@ def nacti_index():
             out = []
             for d in ET.fromstring(r.stdout).iter(NS + 'dump'):
                 m = re.search(r'/dump_(\d{4}_\d{2})\.xml$', t(d, NS + 'odkaz') or '')  # jen měsíční, ne denní dumpy
-                if m and t(d, NS + 'dokoncenyMesic') == '1':
-                    out.append((m.group(1), int(t(d, NS + 'velikostDumpu')), t(d, NS + 'hashDumpu')))
+                if m:
+                    out.append((m.group(1), int(t(d, NS + 'velikostDumpu')), t(d, NS + 'hashDumpu'), t(d, NS + 'dokoncenyMesic') == '1'))
             return sorted(out)
         time.sleep(5)
     sys.exit('Index registru se nepodařilo stáhnout')
 
+def soubor_mesice(m, hotovy):
+    # neukončený měsíc má vlastní příponu a při každém běhu se stahuje znovu
+    return cesta('raw', '_registr_smluv_dump', m + ('' if hotovy else '_neuplny') + '.jsonl.gz')
+
 def zpracuj_mesic(ukol):
-    m, velikost, otisk = ukol
-    cil = cesta('raw', '_registr_smluv_dump', m + '.jsonl.gz')
+    m, velikost, otisk, hotovy = ukol
+    cil = soubor_mesice(m, hotovy)
     tmp = f'/tmp/_dump_{m}.xml'
     t0 = time.time()
     if not stahni_soubor(f'https://data.smlouvy.gov.cz/dump_{m}.xml', tmp, velikost, otisk): return f'{m} CHYBA stahování'
@@ -89,10 +93,11 @@ def zpracuj_mesic(ukol):
         for r in z: f.write(json.dumps(r, ensure_ascii=False) + '\n')
     os.replace(cil + '.cast', cil)
     os.remove(tmp)
+    if hotovy and os.path.exists(soubor_mesice(m, False)): os.remove(soubor_mesice(m, False))
     return f'{m} {len(z)} záznamů, stažení {t1 - t0:.0f} s, zpracování {time.time() - t1:.0f} s'
 
 def stahni(od='2016_05', do='2099_12'):
-    ukoly = [u for u in nacti_index() if od <= u[0] <= do and not os.path.exists(cesta('raw', '_registr_smluv_dump', u[0] + '.jsonl.gz'))]
+    ukoly = [u for u in nacti_index() if od <= u[0] <= do and not (u[3] and os.path.exists(soubor_mesice(u[0], True)))]
     print(len(ukoly), 'měsíců ke stažení', flush=True)
     chyby = 0
     with multiprocessing.Pool(3) as pool:

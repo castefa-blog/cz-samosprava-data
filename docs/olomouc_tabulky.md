@@ -96,7 +96,7 @@ Pohledy:
 - `analyza_hlasovani.py`: soudržnost klubů, shoda mezi kluby, docházka (výstup `hlasovani_analyza.json`)
 
 ## smlouvy, smlouvy_strany
-Smlouvy města (IČO 00299308) z Registru smluv, poslední verze, zveřejněné 7/2016–12/2026 (15 224 smluv). `typ` je odvozen z předmětu podle klíčových slov. `hodnota_odhad_bez_dph` = hodnota bez DPH, případně hodnota s DPH / 1,21. `smlouvy_strany` = protistrany (bez města samotného), IČO doplněno nulami na 8 číslic.
+Smlouvy města (IČO 00299308) z Registru smluv, poslední verze, zveřejněné 7/2016–12/2026 (18 223 smluv, z toho 15 301 zveřejnilo město samo, `zverejnil_subjekt` = 1; zbytek zveřejnila druhá strana). `typ` je odvozen z předmětu podle klíčových slov. `hodnota_odhad_bez_dph` = hodnota bez DPH, případně hodnota s DPH / 1,21. `smlouvy_strany` = protistrany (bez města samotného), IČO doplněno nulami na 8 číslic.
 
 ## zakazky, zakazky_nabidky
 Zakázky z XML exportu profilu zadavatele (eveza.cz), 1 738 zakázek/částí. Do poloviny 2024 starý formát (na úrovni zakázky), pak nový formát (na úrovni části). `pocet_nabidek` = počet zveřejněných účastníků; 0 znamená, že účastníci nejsou uvedeni.

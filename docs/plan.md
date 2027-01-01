@@ -1,8 +1,8 @@
 # Plán
 
 ## 1. Celostátní vrstva pro všechny subjekty
-Stejný postup pro 14 krajských měst a Úřad vlády:
-- Registr smluv podle IČO (Praha bude potřebovat dělení po měsících kvůli limitu 10 000 záznamů na dotaz).
+Stejný postup pro 13 krajských měst a Úřad vlády:
+- Registr smluv: hotovo z měsíčních otevřených dat (data.smlouvy.gov.cz).
 - MONITOR: rozpočet, plnění, dluh a úspory po letech.
 - Profil zadavatele: zjistit adresu profilu každého města (Věstník veřejných zakázek / ISVZ), pak stejný XML parser.
 - Volby: výsledky komunálních voleb a složení zastupitelstev (volby.cz).
